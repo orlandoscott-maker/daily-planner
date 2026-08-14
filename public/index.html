@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>每日计划 · 多人协作</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">日</span>
+      <div class="brand-text">
+        <h1>每日计划</h1>
+        <p class="brand-sub">Daily Planner · 多人协作</p>
+      </div>
+    </div>
+    <div class="room-area">
+      <span class="room-label">房间</span>
+      <span class="room-code" id="roomCode">----</span>
+      <span class="owner-badge hidden" id="ownerBadge" title="你是本房间的房主，可邀请成员">👑 房主</span>
+      <button class="btn ghost small" id="inviteBtn" title="邀请成员进入本房间">👥 邀请成员</button>
+      <div class="members" id="members"></div>
+      <button class="btn ghost small" id="editNick">改昵称</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="plan">📋 计划</button>
+    <button class="tab" data-tab="schedule">🗓 日程</button>
+    <button class="tab" data-tab="stats">📊 统计</button>
+    <button class="tab" data-tab="countdown">⏳ 倒计时</button>
+  </nav>
+
+  <main class="layout">
+
+    <!-- ========== 计划 ========== -->
+    <section class="tab-panel active" id="tab-plan">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="date-nav">
+            <button class="btn ghost icon-btn" id="prevDay" title="前一天">‹</button>
+            <div class="date-label">
+              <div class="date-main" id="dateMain">2026年8月14日</div>
+              <div class="date-sub" id="dateSub">星期五</div>
+            </div>
+            <button class="btn ghost icon-btn" id="nextDay" title="后一天">›</button>
+            <button class="btn ghost small" id="todayBtn">今天</button>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            <span class="progress-text" id="progressText">0/0</span>
+          </div>
+        </div>
+
+        <div class="task-input">
+          <input type="time" id="taskTime" title="时间（可选，用于日程图）">
+          <input type="text" id="taskInput" placeholder="添加今日计划，回车确认…" maxlength="100">
+          <div class="priority-pick" id="priorityPick" title="设置任务星级">
+            <button class="pri-btn" data-p="1" title="1 星">★</button>
+            <button class="pri-btn active" data-p="2" title="2 星">★★</button>
+            <button class="pri-btn" data-p="3" title="3 星">★★★</button>
+          </div>
+          <button class="btn ghost small tag-pick-btn" id="tagPickBtn" title="给任务选择标签"># 标签</button>
+          <button class="btn primary" id="addTask">添加</button>
+        </div>
+        <div class="tag-picker" id="tagPicker"></div>
+
+        <div class="task-toolbar">
+          <span class="filter-chip active" data-f="all">全部</span>
+          <span class="filter-chip" data-f="todo">未完成</span>
+          <span class="filter-chip" data-f="done">已完成</span>
+          <span class="tag-filter-wrap" id="tagFilterWrap"></span>
+          <button class="btn ghost small tag-manage-btn" id="tagManageBtn">⚙ 标签管理</button>
+          <span class="task-count" id="taskCount"></span>
+        </div>
+
+        <ul class="task-list" id="taskList"></ul>
+        <div class="empty" id="taskEmpty">这一天还没有计划，添加一条吧</div>
+      </div>
+    </section>
+
+    <!-- ========== 日程 ========== -->
+    <section class="tab-panel" id="tab-schedule">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>日程图</h2>
+          <div class="view-switch" id="viewSwitch">
+            <button class="vs-btn active" data-v="day">日</button>
+            <button class="vs-btn" data-v="week">周</button>
+            <button class="vs-btn" data-v="year">年</button>
+          </div>
+        </div>
+
+        <div class="sched-view" id="schedDay">
+          <div class="date-nav sched-nav">
+            <button class="btn ghost icon-btn" id="sPrevDay" title="前一天">‹</button>
+            <div class="date-label">
+              <div class="date-main" id="sDateMain">2026年8月14日</div>
+              <div class="date-sub" id="sDateSub">星期五</div>
+            </div>
+            <button class="btn ghost icon-btn" id="sNextDay" title="后一天">›</button>
+            <button class="btn ghost small" id="sTodayBtn">今天</button>
+          </div>
+          <div class="timeline" id="dayTimeline"></div>
+        </div>
+
+        <div class="sched-view hidden" id="schedWeek">
+          <div class="week-grid" id="weekGrid"></div>
+        </div>
+
+        <div class="sched-view hidden" id="schedYear">
+          <div class="year-grid" id="yearGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 统计 ========== -->
+    <section class="tab-panel" id="tab-stats">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>数据统计复盘</h2>
+          <span class="hint" id="statsRange"></span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3>完成率趋势</h3>
+            <div class="stat-body" id="statTrend"></div>
+          </div>
+          <div class="stat-card">
+            <h3>星级分布</h3>
+            <div class="stat-body" id="statStars"></div>
+          </div>
+          <div class="stat-card">
+            <h3>标签分布</h3>
+            <div class="stat-body" id="statTags"></div>
+          </div>
+          <div class="stat-card">
+            <h3>打卡记录</h3>
+            <div class="stat-body" id="statCheckin"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 倒计时 ========== -->
+    <section class="tab-panel" id="tab-countdown">
+      <div class="panel countdown-panel">
+        <div class="panel-head">
+          <h2>倒计时</h2>
+          <span class="hint">重要时刻，实时提醒</span>
+        </div>
+
+        <div class="cd-input">
+          <input type="text" id="cdName" placeholder="事件名称，如：项目截止" maxlength="30">
+          <input type="datetime-local" id="cdTime">
+          <button class="btn primary" id="addCd">添加</button>
+        </div>
+
+        <div class="cd-list" id="cdList"></div>
+        <div class="empty" id="cdEmpty">还没有倒计时事件</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 标签管理弹窗 -->
+  <div class="modal-mask" id="tagModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>标签管理</h3>
+        <button class="icon-btn-sm modal-close" id="tagClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">标签是房间级的，所有成员共享。给计划分类，可在日程图与统计中按标签查看。</p>
+        <div class="tag-add-row">
+          <input type="text" id="tagName" class="tag-name-input" maxlength="10" placeholder="新标签名称">
+          <div class="color-pick" id="tagColorPick"></div>
+          <button class="btn primary tag-add-btn" id="tagAddBtn">添加</button>
+        </div>
+        <div class="tag-list" id="tagList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <!-- 邀请成员弹窗 -->
+  <div class="modal-mask hidden" id="inviteModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>邀请成员</h3>
+        <button class="icon-btn-sm modal-close" id="inviteClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">把下方邀请链接发给想加入的人，对方打开即可进入房间查看和编辑。邀请链接请<strong>私发给受邀的人</strong>，不要公开。</p>
+
+        <div class="invite-row">
+          <div class="invite-label">🔗 成员邀请链接</div>
+          <div class="invite-link-box">
+            <span class="invite-link" id="inviteLink">----</span>
+            <button class="btn primary small" id="copyInvite">复制</button>
+          </div>
+        </div>
+
+        <div class="invite-row">
+          <button class="btn ghost small" id="resetCodeBtn">🔄 重置邀请码（旧链接立即失效）</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 需要邀请锁屏 -->
+  <div class="invite-mask hidden" id="inviteMask">
+    <div class="invite-box">
+      <div class="invite-lock">🔒</div>
+      <h2>此房间需要邀请</h2>
+      <p>本房间由房主管理，只有收到房主邀请的人才能进入查看和编辑。</p>
+      <input type="text" id="inviteCodeInput" placeholder="粘贴邀请链接，或输入 6 位邀请码" maxlength="200">
+      <button class="btn primary" id="inviteEnter">进入房间</button>
+      <p class="invite-tip">还没有邀请？请联系房主获取邀请链接</p>
+    </div>
+  </div>
+
+  <script src="bundle.js"></script>
+</body>
+</html>

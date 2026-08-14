@@ -1,0 +1,12 @@
+{
+  "name": "daily-planner",
+  "version": "1.0.0",
+  "description": "每日计划清单 + 倒计时 + 多人实时协作",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

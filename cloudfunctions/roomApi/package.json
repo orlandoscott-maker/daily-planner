@@ -1,0 +1,9 @@
+{
+  "name": "roomApi",
+  "version": "1.0.0",
+  "description": "每日计划房间鉴权云函数",
+  "main": "index.js",
+  "dependencies": {
+    "@cloudbase/node-sdk": "^3.16.0"
+  }
+}
